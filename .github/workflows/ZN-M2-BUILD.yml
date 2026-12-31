@@ -16,6 +16,8 @@ on:
       - "Scripts/Packages.sh"
       - "Scripts/Handles.sh"
       - "Scripts/Settings.sh"
+      - "Scripts/Integrate-OpenClash-Neo.sh"
+      - "Packages/OpenClash-Neo/*.apk"
 
   # Allow future manual builds from the Actions page.
   workflow_dispatch:

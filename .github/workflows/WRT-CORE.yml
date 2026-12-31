@@ -162,6 +162,11 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Packages.sh
           $GITHUB_WORKSPACE/Scripts/Handles.sh
 
+      - name: Integrate OpenClash Neo APK
+        if: env.WRT_CONFIG == 'IPQ60XX-WIFI-NO'
+        run: |
+          $GITHUB_WORKSPACE/Scripts/Integrate-OpenClash-Neo.sh
+
       - name: Custom Settings
         run: |
           cd ./wrt/
@@ -214,6 +219,19 @@ jobs:
             find ./bin/targets/ -type f -print
             exit 1
           fi
+
+      - name: Verify OpenClash Neo in Firmware
+        if: env.WRT_CONFIG == 'IPQ60XX-WIFI-NO' && env.WRT_TEST != 'true'
+        run: |
+          set -euo pipefail
+          MANIFEST="$(find ./wrt/bin/targets/ -type f -name '*.manifest' -print -quit)"
+          test -n "$MANIFEST" || { echo "ERROR: firmware manifest not found"; exit 1; }
+          if ! grep -qi 'openclash' "$MANIFEST"; then
+            echo "ERROR: OpenClash Neo package is missing from the firmware manifest."
+            cat "$MANIFEST"
+            exit 1
+          fi
+          grep -i 'openclash' "$MANIFEST"
 
       - name: Machine Information
         run: |

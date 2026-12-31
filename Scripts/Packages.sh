@@ -56,8 +56,9 @@ UPDATE_PACKAGE "noobwrt" "nooblk-98/luci-theme-noobwrt" "master"
 UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "theme-fluent" "LazuliKao/luci-theme-fluent" "main"
 
-# 此固件仅使用 OpenClash；不引入 HomeProxy、Momo、Nikki 或 PassWall，避免 Mihomo 内核包冲突。
-UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
+# 此固件使用仓库内锁定的 OpenClash Neo ARM64 APK。
+# 由 Scripts/Integrate-OpenClash-Neo.sh 在 rootfs 组装阶段安装。
+# 不再克隆 vernesong/OpenClash，避免标准版覆盖 Neo。
 
 UPDATE_PACKAGE "luci-app-tailscale" "asvow/luci-app-tailscale" "main"
 
