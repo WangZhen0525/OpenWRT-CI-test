@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT
+# Dedicated ZN M2 build using the existing WRT-CORE pipeline.
+
+name: ZN-M2-BUILD
+
+on:
+  # Build the M2 image when its config, package scripts, or shared build core changes.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/ZN-M2-BUILD.yml"
+      - ".github/workflows/WRT-CORE.yml"
+      - "Config/IPQ60XX-WIFI-NO.txt"
+      - "Config/GENERAL.txt"
+      - "Scripts/Packages.sh"
+      - "Scripts/Handles.sh"
+      - "Scripts/Settings.sh"
+
+  # Allow future manual builds from the Actions page.
+  workflow_dispatch:
+    inputs:
+      BRANCH:
+        description: "VIKINGYFY/immortalwrt source branch"
+        default: "main"
+        required: true
+        type: string
+      PACKAGE:
+        description: "Optional extra package config lines"
+        required: false
+        type: string
+      TEST:
+        description: "Only generate the .config; do not compile firmware"
+        default: false
+        required: false
+        type: boolean
+
+permissions: write-all
+
+concurrency:
+  group: zn-m2-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ZN M2 (IPQ60XX)
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: IPQ60XX-WIFI-NO
+      WRT_THEME: aurora
+      WRT_NAME: OWRT
+      WRT_SSID: OWRT
+      WRT_WORD: "12345678"
+      WRT_IP: 192.168.10.1
+      WRT_PW: "无"
+      WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
+      WRT_BRANCH: ${{ inputs.BRANCH || 'main' }}
+      WRT_SOURCE: VIKINGYFY/immortalwrt
+      WRT_PACKAGE: ${{ inputs.PACKAGE || '' }}
+      WRT_TEST: ${{ inputs.TEST == true && 'true' || 'false' }}
