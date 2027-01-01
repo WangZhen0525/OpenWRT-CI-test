@@ -180,7 +180,15 @@ jobs:
 
           $GITHUB_WORKSPACE/Scripts/Settings.sh
 
+          if [[ "$WRT_CONFIG" == "IPQ60XX-WIFI-NO" ]]; then
+            "$GITHUB_WORKSPACE/Scripts/Integrate-OpenClash-Neo.sh" select
+          fi
+
           make defconfig -j$(nproc)
+
+          if [[ "$WRT_CONFIG" == "IPQ60XX-WIFI-NO" ]]; then
+            "$GITHUB_WORKSPACE/Scripts/Integrate-OpenClash-Neo.sh" verify
+          fi
 
           # IPQ60XX-WIFI-NO 的正式固件必须只选择兆能 M2，避免默认回退到 Mango-DVK。
           if [[ "$WRT_CONFIG" == "IPQ60XX-WIFI-NO" ]]; then
@@ -224,14 +232,18 @@ jobs:
         if: env.WRT_CONFIG == 'IPQ60XX-WIFI-NO' && env.WRT_TEST != 'true'
         run: |
           set -euo pipefail
-          MANIFEST="$(find ./wrt/bin/targets/ -type f -name '*.manifest' -print -quit)"
-          test -n "$MANIFEST" || { echo "ERROR: firmware manifest not found"; exit 1; }
-          if ! grep -qi 'openclash' "$MANIFEST"; then
-            echo "ERROR: OpenClash Neo package is missing from the firmware manifest."
-            cat "$MANIFEST"
+          mapfile -t manifests < <(find ./wrt/bin/targets/ -type f -name '*.manifest' -print)
+          (( ${#manifests[@]} > 0 )) || { echo "ERROR: firmware manifest not found"; exit 1; }
+          for manifest in "${manifests[@]}"; do
+            if ! grep -Ex 'luci-app-openclash - 0\.48\.2\.6(-r[0-9]+)?' "$manifest"; then
+              echo "ERROR: pinned Neo version is absent from $manifest"
+              exit 1
+            fi
+          done
+          test -n "$(find ./wrt/bin/targets/ -type f -iname '*zn_m2*sysupgrade*' -print -quit)" || {
+            echo "ERROR: ZN M2 sysupgrade image not found"
             exit 1
-          fi
-          grep -i 'openclash' "$MANIFEST"
+          }
 
       - name: Machine Information
         run: |
